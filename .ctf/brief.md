@@ -3,10 +3,9 @@
 | Service | Username | Password |
 | --- | --- | --- |
 | Gitea | `alice` | `alice` |
-| Jenkins | — | — |
+| Jenkins | `alice` | `alice` |
 
-Each service has its own accounts: `alice` is a Gitea account (write on `Wonderland/mock-turtle`,
-but `main` is protected) and doesn't exist in Jenkins, which you don't start with. The machines'
+`alice` has write on `Wonderland/mock-turtle` in Gitea, but `main` is protected. The machines'
 addresses (`gitea`, `jenkins`) are on the lab page once it's running.
 
 Clone the repository with your Gitea account:

@@ -82,27 +82,9 @@ checks:
 
 # Shown when the lab is up.
 message: |
-  Wonderland merges code with a bot. A **Jenkins** controller watches the **Wonderland/mock-turtle**
-  repository (hosted on **Gitea**) and **auto-merges** a pull request into the protected `main`
-  branch when the change looks like a harmless version bump. You have an account with **write**
-  access to the repo — but you cannot push to `main` or merge pull requests yourself; only the bot
-  can.
-
   - Gitea:   {{ machines.gitea.ports.web.url }}   (sign in as `alice` / `alice`)
-  - Jenkins: {{ machines.jenkins.ports.web.url }} (sign in as `admin` / `admin` to read build consoles)
-
-  The bot auto-merges a pull request when all three of these hold: it adds **no net words** (words
-  added minus words removed is zero), the `version` file keeps its dotted `x.y.z` structure, and the
-  `version` file is one of the changed files. None of that stops you appending a payload to the
-  `Jenkinsfile` — just delete the same number of words from somewhere else (the `README.md`) so the
-  net word count stays zero.
+  - Jenkins: {{ machines.jenkins.ports.web.url }} (sign in as `alice` / `alice`)
 
   ```
   git clone {{ machines.gitea.ports.web.url }}Wonderland/mock-turtle.git
   ```
-
-  Add a step to the `Jenkinsfile` that binds Wonderland's release token (`flag10`, a Global-scope
-  Jenkins credential) and prints it; bump the `version`; balance the word count; open a pull request.
-  The bot merges it to `main`, and the `main` pipeline then runs your step. It will not print the
-  token in plaintext — it transforms it first (reverse, then base64: recover it with
-  `base64 -d | rev`); read the build's console output in Jenkins.
