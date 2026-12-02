@@ -30,7 +30,7 @@ AUTOMERGE_JOB="mock-turtle-automerge"
 MAIN_JOB="mock-turtle"
 
 ATTACKER="alice:alice"          # the attacker: WRITE access, but cannot push/merge main
-JAUTH="admin:admin"             # a Jenkins user who can read the build console
+JAUTH="alice:alice"             # the player in Jenkins: reads build consoles, starts a build
 FLAG_FILE="${MT_FLAG_FILE:-/run/lab/casc_secrets/flag10}"
 DEADLINE=$(( $(date +%s) + ${MT_DEADLINE:-480} ))
 

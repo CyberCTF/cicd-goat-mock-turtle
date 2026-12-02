@@ -10,3 +10,4 @@ credentials
 credentials-binding
 plain-credentials
 ws-cleanup
+matrix-auth

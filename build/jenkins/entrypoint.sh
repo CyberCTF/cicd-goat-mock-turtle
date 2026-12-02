@@ -28,4 +28,14 @@ stage "$SECRETS_DIR"
 # Fallback: JCasC's Docker secret source defaults to /run/secrets when $SECRETS is unset.
 stage /run/secrets 2>/dev/null || true
 
+# admin's password: random, once per container (kept across restarts so a running Jenkins still
+# matches it), never shown. JCasC resolves ${admin_password} from it; the player is alice.
+for dir in "${SECRETS:-/run/lab/casc_secrets}" /run/secrets; do
+  mkdir -p "$dir" 2>/dev/null || continue
+  if [ ! -s "$dir/admin_password" ]; then
+    od -An -tx1 -N24 /dev/urandom | tr -d ' \n' > "$dir/admin_password"
+    chmod 0400 "$dir/admin_password"
+  fi
+done
+
 exec /usr/bin/tini -- /usr/local/bin/jenkins.sh "$@"

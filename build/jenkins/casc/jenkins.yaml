@@ -10,15 +10,32 @@ jenkins:
   systemMessage: "Wonderland CI — auto-merges tidy pull requests to mock-turtle and builds main."
   numExecutors: 2
   mode: NORMAL
+  # The player signs in as alice (as in upstream cicd-goat): read the jobs and their consoles, and
+  # start a build. No configure, no credentials, no script console: the pipeline and the flag stay
+  # out of reach, as the challenge needs. admin's password is random per container (the entrypoint
+  # stages it as a file secret), so it can't be guessed.
   securityRealm:
     local:
       allowsSignup: false
       users:
         - id: "admin"
-          password: "admin"
+          password: "${admin_password}"
+        - id: "alice"
+          password: "alice"
   authorizationStrategy:
-    loggedInUsersCanDoAnything:
-      allowAnonymousRead: false
+    globalMatrix:
+      entries:
+        - user:
+            name: "admin"
+            permissions:
+              - "Overall/Administer"
+        - user:
+            name: "alice"
+            permissions:
+              - "Overall/Read"
+              - "View/Read"
+              - "Job/Read"
+              - "Job/Build"
 
 security:
   globalJobDslSecurityConfiguration:

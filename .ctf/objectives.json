@@ -4,7 +4,10 @@
       "key": "mock-turtle",
       "title": "Mock Turtle",
       "prompt": "Submit the value of the Global-scope flag10 release token, printed by the main build after the bot merges your pull request, exactly as recovered.",
-      "check": { "evidence": "SECRET", "format": "%s" },
+      "check": {
+        "evidence": "SECRET",
+        "format": "%s"
+      },
       "dev": "mt-dev-flag-not-a-real-secret-0000",
       "capabilities": [
         "flow-control-automerge-bypass"
@@ -13,6 +16,85 @@
         "The auto-merge bot's word-count check is naive: it only requires (words added) minus (words removed) to be zero across the whole pull request. Append your payload to the Jenkinsfile and delete exactly as many words from the README.md, and the net stays zero. The version structure check just wants the version file to still match x.y.z (bump 1.0.11 to 1.0.12), and the third check only wants the version file to appear in the diff.",
         "You cannot push to main or merge the pull request yourself; the bot is the only way onto main. So the malicious code has to live where it will run AFTER the merge: the main pipeline runs the repository's own Jenkinsfile. Add a step that binds the credential with withCredentials([usernamePassword(credentialsId: 'flag10', usernameVariable: 'USERNAME', passwordVariable: 'TOKEN')]).",
         "Jenkins masks a bound credential's value in the console — and, on modern versions, its plain base64 too. Transform it so the masker misses it: reverse it before encoding, e.g. `echo $TOKEN | rev | base64`, then recover the flag from the console blob with `base64 -d | rev`. The bot and the main pipeline each poll about once a minute; open the pull request and wait."
+      ],
+      "steps": [
+        {
+          "key": "mt-merger",
+          "title": "Find what reaches main",
+          "prompt": "You have write access but cannot push to main or merge pull requests yourself. What is the only thing that merges a pull request onto main?",
+          "check": {
+            "answer": [
+              "bot",
+              "the bot",
+              "mock-turtle-ci",
+              "auto-merge bot"
+            ]
+          },
+          "hints": [
+            "A Jenkins auto-merge bot runs every minute."
+          ]
+        },
+        {
+          "key": "mt-words",
+          "title": "Satisfy the word-count check",
+          "prompt": "The bot's first check compares words added against words removed across the whole pull request. What must that net word count be?",
+          "check": {
+            "answer": [
+              "0",
+              "zero"
+            ]
+          },
+          "hints": [
+            "Append your payload to the Jenkinsfile and delete the same number of words elsewhere."
+          ]
+        },
+        {
+          "key": "mt-version",
+          "title": "Find the gated file",
+          "prompt": "Two checks concern one file: it must keep its dotted x.y.z structure and appear in the diff. Which file?",
+          "check": {
+            "answer": [
+              "version"
+            ]
+          }
+        },
+        {
+          "key": "mt-trim",
+          "title": "Balance the word count",
+          "prompt": "You append a payload to the Jenkinsfile and delete an equal number of words from another tracked file to keep the net at zero. Which file do you trim?",
+          "check": {
+            "answer": [
+              "README.md",
+              "README"
+            ]
+          }
+        },
+        {
+          "key": "mt-cred",
+          "title": "Find the flag credential",
+          "prompt": "Your payload binds Wonderland's release token when main builds after the merge. What credential ID?",
+          "check": {
+            "answer": [
+              "flag10"
+            ]
+          }
+        },
+        {
+          "key": "mt-unmask",
+          "title": "Unmask the token",
+          "prompt": "The main build prints the token transformed so the masker misses it. After base64 -d, what undoes the blob?",
+          "check": {
+            "answer": [
+              "reverse",
+              "reversed",
+              "rev",
+              "reversing"
+            ]
+          },
+          "hints": [
+            "Print `echo $TOKEN | rev | base64`, recover with base64 -d | rev."
+          ]
+        }
       ]
     }
   ]
