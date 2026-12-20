@@ -5,6 +5,7 @@
   "description": "A Jenkins bot auto-merges pull requests into the protected main branch of Wonderland/mock-turtle on Gitea when a change looks like a version bump: no net words added, a dotted version, and the version file changed. Craft a pull request that passes those checks while adding a step that exfiltrates the flag10 release token (OWASP CICD-SEC-1, Insufficient Flow Control Mechanisms).",
   "category": "cicd",
   "difficulty": 3,
+  "launch_minutes": 5,
   "evidence_kind": "SECRET",
   "capabilities": [
     "flow-control-automerge-bypass"
